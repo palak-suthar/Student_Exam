@@ -1,0 +1,45 @@
+
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/palak-suthar/Student_FastAPI.git'
+            }
+        }
+
+        stage('Python Version') {
+            steps {
+                bat '"C:\\Users\\PALAK\\AppData\\Local\\Python\\bin\\python.exe" --version'
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                bat '"C:\\Users\\PALAK\\AppData\\Local\\Python\\bin\\python.exe" -m pip install -r requirements.txt'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                bat '"C:\\Users\\PALAK\\AppData\\Local\\Python\\bin\\python.exe" -m compileall -q main_student.py'
+            }
+        }
+
+        stage('Deploy to Render') {
+            steps {
+                withCredentials([
+                    string(
+                        credentialsId: 'student-render-hook',
+                        variable: 'RENDER_DEPLOY_HOOK'
+                    )
+                ]) {
+                    bat 'curl.exe -sS -X POST "%RENDER_DEPLOY_HOOK%"'
+                }
+            }
+        }
+    }
+}
